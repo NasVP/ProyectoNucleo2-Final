@@ -1,0 +1,15 @@
+package com.unbosque.siaahora.enums;
+
+public enum AreaConocimiento {
+    PROGRAMACION,
+    BASE_DE_DATOS,
+    INGENIERIA_DE_SOFTWARE,
+    REDES,
+    INTELIGENCIA_ARTIFICIAL,
+    SISTEMAS_OPERATIVOS,
+    ARQUITECTURA_DE_COMPUTADORES,
+    SEGURIDAD_INFORMATICA,
+    GENERAL
+}
+
+
