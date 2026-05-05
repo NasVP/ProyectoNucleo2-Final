@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIA Horarios — Universidad El Bosque</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #006747; --green-light: #e6f2ed; --green-mid: #b3d4c7; --green-dark: #004d34;
+    --gold: #C8601A; --gold-light: #fdf0e8; --gold-mid: #e8a878;
+    --bg: #f5f6f4; --surface: #ffffff; --border: #e2e5e1;
+    --text: #1a1f1c; --text-2: #4a5248; --text-3: #8a9288;
+    --red: #c0392b; --red-light: #fdecea;
+    --amber: #b7770d; --amber-light: #fdf3dc;
+    --blue: #1a5fa8; --blue-light: #e8f0fb;
+    --purple: #4a2d8a; --purple-light: #f0edf8;
+    --radius: 10px; --radius-lg: 14px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.07); --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; }
+
+  /* ── LOGIN ── */
+  #screen-login { align-items: stretch; flex-direction: row; }
+  .login-brand { width: 420px; background: var(--green); display: flex; flex-direction: column; justify-content: center; padding: 60px 48px; position: relative; overflow: hidden; flex-shrink: 0; }
+  .login-brand::before { content: ''; position: absolute; bottom: -80px; right: -80px; width: 320px; height: 320px; border-radius: 50%; background: rgba(201,168,76,0.15); }
+  .login-brand::after { content: ''; position: absolute; top: -60px; left: -60px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255,255,255,0.05); }
+  .brand-logo { display: flex; align-items: center; gap: 14px; margin-bottom: 48px; position: relative; z-index: 1; }
+  .brand-name { color: #fff; }
+  .brand-name .uni { font-size: 11px; font-weight: 300; opacity: 0.75; letter-spacing: 0.08em; text-transform: uppercase; }
+  .brand-name .sys { font-size: 18px; font-weight: 500; }
+  .login-tagline { color: rgba(255,255,255,0.9); font-family: 'DM Serif Display', serif; font-size: 28px; line-height: 1.35; position: relative; z-index: 1; margin-bottom: 24px; }
+  .login-sub { color: rgba(255,255,255,0.6); font-size: 14px; line-height: 1.6; position: relative; z-index: 1; }
+  .login-form-side { flex: 1; display: flex; align-items: center; justify-content: center; background: var(--surface); padding: 48px; }
+  .login-form { width: 100%; max-width: 380px; }
+  .login-form h2 { font-size: 22px; font-weight: 500; margin-bottom: 6px; }
+  .login-form p { font-size: 14px; color: var(--text-3); margin-bottom: 32px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 500; color: var(--text-2); margin-bottom: 6px; letter-spacing: 0.03em; text-transform: uppercase; }
+  .form-group input, .form-group select { width: 100%; padding: 11px 14px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); outline: none; transition: border 0.15s; }
+  .form-group input:focus, .form-group select:focus { border-color: var(--green); background: #fff; }
+  .btn-login { width: 100%; padding: 12px; background: var(--green); color: #fff; border: none; border-radius: var(--radius); font-size: 15px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; margin-top: 8px; transition: background 0.15s; }
+  .btn-login:hover { background: var(--green-dark); }
+  .btn-login:disabled { opacity: 0.7; cursor: not-allowed; }
+  .login-error { background: var(--red-light); color: var(--red); font-size: 13px; padding: 10px 14px; border-radius: var(--radius); margin-bottom: 16px; display: none; }
+
+  /* ── APP ADMIN ── */
+  #screen-app { flex-direction: row; }
+  .sidebar { width: 230px; flex-shrink: 0; background: var(--green-dark); display: flex; flex-direction: column; min-height: 100vh; }
+  .sb-logo { padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .sb-logo .sys-name { font-size: 15px; font-weight: 500; color: #fff; margin-top: 2px; }
+  .sb-role { font-size: 11px; color: var(--gold); margin-top: 4px; }
+  .sb-nav { padding: 14px 0; flex: 1; }
+  .sb-section { font-size: 10px; color: rgba(255,255,255,0.35); letter-spacing: 0.08em; text-transform: uppercase; padding: 10px 20px 4px; }
+  .sb-item { display: flex; align-items: center; gap: 10px; padding: 9px 20px; font-size: 13px; color: rgba(255,255,255,0.65); cursor: pointer; transition: all 0.15s; border-left: 3px solid transparent; }
+  .sb-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+  .sb-item.active { background: rgba(255,255,255,0.1); color: #fff; border-left-color: var(--gold); }
+  .sb-item .ico { font-size: 15px; width: 18px; text-align: center; }
+  .sb-bottom { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .sb-user { display: flex; align-items: center; gap: 10px; }
+  .sb-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--green-dark); flex-shrink: 0; }
+  .sb-uname { font-size: 13px; color: #fff; font-weight: 500; }
+  .sb-urole { font-size: 11px; color: rgba(255,255,255,0.5); }
+  .sb-logout { font-size: 11px; color: rgba(255,255,255,0.4); cursor: pointer; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.07); }
+  .sb-logout:hover { color: rgba(255,255,255,0.8); }
+  .main-content { flex: 1; overflow: auto; display: flex; flex-direction: column; }
+  .topbar { height: 56px; border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; background: var(--surface); gap: 12px; flex-shrink: 0; }
+  .topbar-title { font-size: 16px; font-weight: 500; flex: 1; }
+  .topbar-sem { font-size: 12px; color: var(--text-3); background: var(--bg); padding: 4px 12px; border-radius: 20px; border: 1px solid var(--border); }
+  .page { padding: 24px; display: none; flex-direction: column; gap: 20px; }
+  .page.active { display: flex; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; }
+  .card-title { font-size: 14px; font-weight: 500; margin-bottom: 16px; color: var(--text); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .metric { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+  .metric-lbl { font-size: 11px; color: var(--text-3); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .metric-val { font-size: 26px; font-weight: 600; color: var(--text); line-height: 1; }
+  .metric-sub { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+  .metric.warn .metric-val { color: var(--red); }
+  .metric.ok .metric-val { color: var(--green); }
+  .badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-red { background: var(--red-light); color: var(--red); }
+  .badge-amber { background: var(--amber-light); color: var(--amber); }
+  .badge-blue { background: var(--blue-light); color: var(--blue); }
+  .badge-gray { background: var(--bg); color: var(--text-3); border: 1px solid var(--border); }
+  .badge-purple { background: var(--purple-light); color: var(--purple); }
+  .btn { font-size: 13px; padding: 8px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 500; transition: all 0.15s; }
+  .btn:hover { background: var(--bg); }
+  .btn-primary { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn-primary:hover { background: var(--green-dark); }
+  .btn-gold { background: var(--gold); color: #fff; border-color: var(--gold); }
+  .btn-sm { font-size: 12px; padding: 5px 12px; }
+  .btn-danger { background: var(--red-light); color: var(--red); border-color: #f5b7b1; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th { text-align: left; font-size: 11px; font-weight: 500; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--bg); }
+  .data-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--bg); }
+  .avail-grid { display: grid; grid-template-columns: 80px repeat(5, 1fr); gap: 4px; font-size: 12px; }
+  .avail-hd { font-size: 11px; font-weight: 500; color: var(--text-3); text-align: center; padding: 4px 0; }
+  .avail-hr { font-size: 11px; color: var(--text-3); padding: 8px 8px 8px 0; line-height: 1; }
+  .avail-slot { height: 34px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; }
+  .avail-slot:hover { background: var(--green-mid); border-color: var(--green); }
+  .avail-slot.on { background: var(--green); border-color: var(--green); }
+  .avail-slot.on::after { content: '✓'; color: #fff; font-size: 12px; }
+  .avail-slot.pref { background: var(--gold-light); border-color: var(--gold-mid); }
+  .avail-slot.pref::after { content: '★'; color: var(--gold); font-size: 12px; }
+  .avail-slot.readonly { cursor: default; pointer-events: none; }
+  .notif-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-icon { width: 34px; height: 34px; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .notif-body { flex: 1; }
+  .notif-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .notif-desc { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+  .notif-time { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+  .notif-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .alert { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: var(--radius); border-left: 3px solid; margin-bottom: 8px; }
+  .alert-red { background: var(--red-light); border-color: var(--red); }
+  .alert-amber { background: var(--amber-light); border-color: var(--gold); }
+  .alert-green { background: var(--green-light); border-color: var(--green); }
+  .alert-text { font-size: 13px; }
+  .alert-title { font-weight: 500; margin-bottom: 2px; }
+  .alert-desc { color: var(--text-2); font-size: 12px; }
+  .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 120px; padding-top: 8px; }
+  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar { width: 100%; border-radius: 4px 4px 0 0; }
+  .bar-lbl { font-size: 10px; color: var(--text-3); text-align: center; }
+  .bar-val { font-size: 11px; font-weight: 500; color: var(--text-2); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .schedule-tabs { display: flex; gap: 4px; background: var(--bg); padding: 4px; border-radius: var(--radius); border: 1px solid var(--border); width: fit-content; }
+  .schedule-tab { padding: 7px 18px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--text-2); transition: all 0.15s; }
+  .schedule-tab.active { background: var(--surface); color: var(--green); box-shadow: var(--shadow); }
+  .schedule-tab:hover:not(.active) { color: var(--text); }
+  .sessions-list { display: flex; flex-direction: column; gap: 8px; }
+  .session-row { display: grid; grid-template-columns: 2fr 1.2fr 1fr 1fr 1fr 80px; align-items: center; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); gap: 12px; font-size: 13px; }
+  .session-materia { font-weight: 500; }
+  .session-group { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  .day-tag { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--green-light); color: var(--green); }
+  .day-tag.martes { background: var(--blue-light); color: var(--blue); }
+  .day-tag.miercoles { background: var(--gold-light); color: #7a5c00; }
+  .day-tag.jueves { background: var(--purple-light); color: var(--purple); }
+  .day-tag.viernes { background: #fce4ec; color: #880e4f; }
+  .teacher-schedule-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .teacher-block { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .teacher-block-header { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: var(--green-light); border-bottom: 1px solid var(--border); }
+  .teacher-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .teacher-info-name { font-size: 14px; font-weight: 500; }
+  .teacher-info-meta { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  .teacher-subjects { padding: 12px 18px; display: flex; flex-direction: column; gap: 0; }
+  .teacher-subject-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; gap: 12px; align-items: center; }
+  .teacher-subject-row:last-child { border-bottom: none; }
+  .franja-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; background: var(--green-light); color: var(--green); }
+  .search-results { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+  .result-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+  .result-materia-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .result-materia-name { font-size: 15px; font-weight: 600; color: var(--green); }
+  .result-sessions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .result-session-chip { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); font-size: 12px; }
+  .chip-day { font-weight: 600; color: var(--green); min-width: 28px; }
+  .chip-time { color: var(--text-2); }
+  .chip-group { color: var(--text-3); font-size: 11px; margin-left: auto; }
+
+  /* ── MODAL ── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal-box { background: #fff; border-radius: var(--radius-lg); padding: 28px; width: 600px; max-width: 95vw; max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow-md); }
+  .modal-box h3 { font-size: 16px; margin-bottom: 6px; }
+  .modal-box p { font-size: 13px; color: var(--text-3); margin-bottom: 20px; }
+
+  /* ── PARAM TABLE ── */
+  .param-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+  .param-table th { font-size: 11px; font-weight: 500; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  .param-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .param-table input[type=number] { width: 54px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: 'DM Sans', sans-serif; text-align: center; }
+  .param-table input[type=number]:focus { outline: none; border-color: var(--green); }
+
+  /* ── RESOLVER CONFLICTO ── */
+  .resolver-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .resolver-select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; font-family: 'DM Sans', sans-serif; }
+
+  /* ── SPINNER ── */
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── TOAST ── */
+  #toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 20px; border-radius: var(--radius); font-size: 13px; font-weight: 500; color: #fff; z-index: 999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  #toast.show { opacity: 1; }
+  #toast.success { background: var(--green); }
+  #toast.error { background: var(--red); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state { text-align: center; padding: 40px; color: var(--text-3); font-size: 14px; }
+  .empty-state .icon { font-size: 32px; margin-bottom: 12px; }
+
+  /* ── SKELETON ── */
+  .skeleton { background: linear-gradient(90deg, var(--border) 25%, var(--bg) 50%, var(--border) 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius: 6px; height: 16px; }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  /* ── VISTA DOCENTE ── */
+  #screen-docente { flex-direction: column; background: var(--bg); }
+  .doc-topbar { height: 60px; background: var(--green); display: flex; align-items: center; padding: 0 28px; gap: 14px; flex-shrink: 0; }
+  .doc-topbar-logo { display: flex; align-items: center; gap: 10px; }
+  .doc-topbar-logo span { color: #fff; font-size: 15px; font-weight: 500; }
+  .doc-topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .doc-topbar-name { color: rgba(255,255,255,0.85); font-size: 13px; }
+  .doc-logout-btn { font-size: 12px; color: rgba(255,255,255,0.6); cursor: pointer; padding: 5px 12px; border: 1px solid rgba(255,255,255,0.25); border-radius: 20px; transition: all 0.15s; }
+  .doc-logout-btn:hover { color: #fff; border-color: rgba(255,255,255,0.6); }
+  .doc-tabs { display: flex; gap: 2px; background: var(--green-dark); padding: 0 28px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .doc-tab { padding: 12px 20px; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.55); cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.15s; }
+  .doc-tab.active { color: #fff; border-bottom-color: var(--gold); }
+  .doc-tab:hover:not(.active) { color: rgba(255,255,255,0.85); }
+  .doc-content { flex: 1; overflow: auto; padding: 28px; }
+  .doc-page { display: none; flex-direction: column; gap: 20px; }
+  .doc-page.active { display: flex; }
+
+  /* Info card del docente */
+  .doc-profile-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; display: flex; align-items: center; gap: 20px; }
+  .doc-profile-avatar { width: 60px; height: 60px; border-radius: 50%; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; flex-shrink: 0; }
+  .doc-profile-name { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+  .doc-profile-meta { font-size: 13px; color: var(--text-3); display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+  .doc-profile-meta span { display: flex; align-items: center; gap: 5px; }
+  .doc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .doc-stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; text-align: center; }
+  .doc-stat-val { font-size: 28px; font-weight: 700; color: var(--green); line-height: 1; }
+  .doc-stat-lbl { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+  .doc-stat.warn .doc-stat-val { color: var(--amber); }
+
+  .avail-legend { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--text-3); margin-bottom: 14px; flex-wrap: wrap; }
+  .avail-legend span { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; }
+
+  .read-only-notice { background: var(--blue-light); color: var(--blue); font-size: 12px; padding: 10px 16px; border-radius: var(--radius); border-left: 3px solid var(--blue); }
+</style>
+  <!-- jsPDF + autoTable para exportar PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-brand">
+    <div class="brand-logo">
+      <img src="https://images.squarespace-cdn.com/content/v1/5f46720407ab6957e16cb0c5/340ef60e-0fdf-4d0b-96d4-8a9a01d966b2/Logo_de_la_Universidad_El_Bosque.svg.png" style="width:80px;height:auto;" alt="Universidad El Bosque">
+      <div class="brand-name">
+        <div class="uni">Universidad El Bosque</div>
+        <div class="sys">SIA · Horarios</div>
+      </div>
+    </div>
+    <div class="login-tagline">Sistema Integrado de Asignación de Horarios Académicos</div>
+    <div class="login-sub">Gestión de docentes y grupos para los programas de pregrado de la Facultad de Ingeniería.</div>
+  </div>
+  <div class="login-form-side">
+    <div class="login-form">
+      <h2>Iniciar sesión</h2>
+      <p>Ingresa con tus credenciales institucionales</p>
+      <div id="login-error" class="login-error">Correo o contraseña incorrectos.</div>
+      <div class="form-group">
+        <label>Correo institucional</label>
+        <input type="email" id="login-email" placeholder="usuario@unbosque.edu.co" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="btn-login" id="btn-login" onclick="doLogin()">Entrar al sistema →</button>
+      <p style="font-size:12px;color:var(--text-3);text-align:center;margin-top:20px;">¿Problemas para acceder? Contacta a soporte TI</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ APP ADMINISTRATIVO ══════════════ -->
+<div id="screen-app" class="screen">
+  <div class="sidebar">
+    <div class="sb-logo">
+      <img src="https://images.squarespace-cdn.com/content/v1/5f46720407ab6957e16cb0c5/340ef60e-0fdf-4d0b-96d4-8a9a01d966b2/Logo_de_la_Universidad_El_Bosque.svg.png" style="width:150px;height:auto;margin-bottom:8px;" alt="">
+      <div class="sys-name">SIA · Horarios</div>
+      <div class="sb-role" id="sb-role-lbl">Administrativo</div>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-section">Principal</div>
+      <div class="sb-item active" onclick="goPage('dashboard',this)"><span class="ico">▦</span> Panel principal</div>
+      <div class="sb-item" onclick="goPage('horarios',this)"><span class="ico">▤</span> Horarios</div>
+      <div class="sb-item" onclick="goPage('docentes',this)"><span class="ico">◉</span> Docentes</div>
+      <div class="sb-item" onclick="goPage('cursos',this)"><span class="ico">▬</span> Cursos y grupos</div>
+      <div class="sb-section">Gestión</div>
+      <div class="sb-item" onclick="goPage('notificaciones',this)">
+        <span class="ico">◑</span> Notificaciones
+        <span id="notif-badge" style="display:none;margin-left:auto;background:var(--red);color:#fff;border-radius:10px;font-size:10px;padding:1px 7px;">0</span>
+      </div>
+      <div class="sb-item" onclick="goPage('reportes',this)"><span class="ico">▦</span> Reportes</div>
+    </div>
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="sb-avatar" id="sb-av">AD</div>
+        <div>
+          <div class="sb-uname" id="sb-uname">Administrativo</div>
+          <div class="sb-urole" id="sb-urole">Administrativo académico</div>
+        </div>
+      </div>
+      <div class="sb-logout" onclick="goLogin()">← Cerrar sesión</div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Panel principal</div>
+      <span class="topbar-sem" id="topbar-sem">Semestre 2026-I</span>
+      <span class="badge badge-amber">Pre-matrícula activa</span>
+      <span class="badge badge-green" style="margin-left:4px;" id="topbar-role-badge">Administrativo</span>
+      <button class="btn btn-primary btn-sm" onclick="goPage('horarios',null);setTimeout(showGenModal,200)">Generar horarios</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="metrics" id="dash-metrics">
+        <div class="metric ok"><div class="metric-lbl">Docentes activos</div><div class="metric-val skeleton" style="width:60px;height:26px;margin-bottom:4px;"></div><div class="metric-sub">Cargando...</div></div>
+        <div class="metric"><div class="metric-lbl">Grupos generados</div><div class="metric-val skeleton" style="width:60px;height:26px;margin-bottom:4px;"></div><div class="metric-sub">Cargando...</div></div>
+        <div class="metric warn"><div class="metric-lbl">Conflictos pendientes</div><div class="metric-val skeleton" style="width:60px;height:26px;margin-bottom:4px;"></div><div class="metric-sub">Cargando...</div></div>
+        <div class="metric"><div class="metric-lbl">Grupos sin docente</div><div class="metric-val skeleton" style="width:60px;height:26px;margin-bottom:4px;"></div><div class="metric-sub">Cargando...</div></div>
+      </div>
+      <div class="grid2">
+        <div id="dash-alerts"><div class="alert alert-green"><div class="alert-text"><div class="alert-title">Cargando alertas...</div></div></div></div>
+        <div class="card" style="padding:18px;">
+          <div class="card-head"><div class="card-title" style="margin:0;">Grupos por turno</div></div>
+          <div id="dash-turno-chart" class="bar-chart">
+            <div class="bar-wrap"><div class="bar skeleton" style="height:60%;"></div><div class="bar-val">—</div><div class="bar-lbl">Mañana</div></div>
+            <div class="bar-wrap"><div class="bar skeleton" style="height:40%;"></div><div class="bar-val">—</div><div class="bar-lbl">Tarde</div></div>
+            <div class="bar-wrap"><div class="bar skeleton" style="height:20%;"></div><div class="bar-val">—</div><div class="bar-lbl">Noche</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Grupos generados — <span id="dash-semestre">2026-I</span></div>
+        <div id="dash-grupos-table"><div class="empty-state"><div class="icon">⏳</div>Cargando grupos...</div></div>
+      </div>
+    </div>
+
+    <!-- HORARIOS -->
+    <div id="page-horarios" class="page">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <div class="schedule-tabs">
+          <div class="schedule-tab active" onclick="switchScheduleTab('materias',this)">Por materia</div>
+          <div class="schedule-tab" onclick="switchScheduleTab('docente',this)">Por docente</div>
+        </div>
+        <select id="sem-select" style="font-size:13px;padding:7px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);font-family:'DM Sans',sans-serif;" onchange="loadHorarios()">
+          <option value="2026-I">Semestre 2026-I</option>
+          <option value="2025-II">Semestre 2025-II</option>
+        </select>
+        <button class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="showGenModal()">Generar horarios automáticamente</button>
+        <button class="btn btn-sm" onclick="exportarHorarioPDF()">📄 Exportar PDF</button>
+      </div>
+      <div id="sv-materias">
+        <div class="card">
+          <div class="card-head"><div class="card-title" style="margin:0;">Buscar horario por materia</div></div>
+          <div style="display:flex;gap:8px;margin-bottom:16px;">
+            <input id="materia-search" type="text" placeholder="Buscar materia..." style="font-size:13px;padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);width:340px;font-family:'DM Sans',sans-serif;" oninput="filterMaterias(this.value)">
+            <button class="btn btn-sm" onclick="document.getElementById('materia-search').value='';filterMaterias('')">Limpiar</button>
+          </div>
+          <div class="search-results" id="search-results"><div class="empty-state"><div class="icon">📅</div>Carga el horario del semestre para ver las materias</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title" style="margin:0;">Todas las sesiones</div></div>
+          <div class="sessions-list" id="all-sessions"><div class="empty-state"><div class="icon">📋</div>Sin datos de sesiones</div></div>
+        </div>
+      </div>
+      <div id="sv-docente" style="display:none;flex-direction:column;gap:12px;">
+        <div class="teacher-schedule-wrap" id="teacher-schedule-wrap"><div class="empty-state"><div class="icon">👤</div>Sin datos de docentes</div></div>
+      </div>
+    </div>
+
+    <!-- DOCENTES (solo lectura en disponibilidad) -->
+    <div id="page-docentes" class="page">
+      <div style="display:flex;gap:10px;align-items:center;">
+        <input type="text" id="docente-search" placeholder="Buscar docente..." oninput="filterDocentes(this.value)" style="font-size:13px;padding:7px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);width:240px;font-family:'DM Sans',sans-serif;">
+        <select id="tipo-filter" onchange="filterDocentes(document.getElementById('docente-search').value)" style="font-size:13px;padding:7px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);font-family:'DM Sans',sans-serif;">
+          <option value="">Todos los tipos</option>
+          <option value="TC">Tiempo completo</option>
+          <option value="3/4T">¾ tiempo</option>
+          <option value="MT">Medio tiempo</option>
+          <option value="1/4T">¼ tiempo</option>
+        </select>
+        <button class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="showDocenteModal()">+ Registrar docente</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Docentes vinculados — Prog. Ingeniería de Sistemas</div>
+        <table class="data-table">
+          <thead><tr><th>Nombre</th><th>Vinculación</th><th>Carga máx.</th><th>Carga actual</th><th>Especialidad</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="docentes-tbody"><tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-3);">Cargando docentes...</td></tr></tbody>
+        </table>
+      </div>
+      <!-- Disponibilidad SOLO LECTURA para administrativo -->
+      <div class="card" id="avail-card" style="display:none;">
+        <div class="card-head">
+          <div class="card-title" style="margin:0;" id="avail-title">Disponibilidad del docente</div>
+          <button class="btn btn-sm" onclick="document.getElementById('avail-card').style.display='none'">Cerrar</button>
+        </div>
+        <div class="read-only-notice" style="margin-bottom:14px;">📋 Vista de solo lectura — La disponibilidad es registrada por el propio docente.</div>
+        <div class="avail-legend">
+          <span><div class="legend-dot" style="background:var(--green);"></div> Disponible</span>
+          <span><div class="legend-dot" style="background:var(--gold-light);border:1px solid var(--gold-mid);"></div> Preferido</span>
+          <span><div class="legend-dot" style="background:var(--bg);border:1px solid var(--border);"></div> No disponible</span>
+        </div>
+        <div class="avail-grid" id="avail-grid"></div>
+      </div>
+    </div>
+
+    <!-- CURSOS Y GRUPOS -->
+    <div id="page-cursos" class="page">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <input type="text" id="grupo-search" placeholder="Buscar curso o grupo..." oninput="filterGrupos(this.value)" style="font-size:13px;padding:7px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);width:240px;font-family:'DM Sans',sans-serif;">
+        <select id="estado-filter" onchange="filterGrupos(document.getElementById('grupo-search').value)" style="font-size:13px;padding:7px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);font-family:'DM Sans',sans-serif;">
+          <option value="">Todos los estados</option>
+          <option value="ACTIVO">Activo</option>
+          <option value="PENDIENTE_ASIGNACION">Sin docente</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="card-title">Grupos — Semestre <span id="cursos-semestre">2026-I</span></div>
+        <table class="data-table">
+          <thead><tr><th>Código</th><th>Materia</th><th>Docente</th><th>Turno</th><th>Franja</th><th>Estado</th><th>Asignación</th></tr></thead>
+          <tbody id="grupos-tbody"><tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-3);">Cargando grupos...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- NOTIFICACIONES -->
+    <div id="page-notificaciones" class="page">
+      <div class="grid2">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title" style="margin:0;">Alertas activas — Conflictos</div>
+            <span class="badge badge-red" id="conflictos-count-badge">0 pendientes</span>
+          </div>
+          <div id="conflictos-list"><div class="empty-state"><div class="icon">✅</div>Sin conflictos pendientes</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title" style="margin:0;">Docentes sin disponibilidad</div></div>
+          <div id="docentes-sin-disp"><div class="empty-state"><div class="icon">👤</div>Cargando...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTES -->
+    <div id="page-reportes" class="page">
+      <div class="metrics" id="reporte-metrics">
+        <div class="metric"><div class="metric-lbl">Docentes activos</div><div class="metric-val" id="rep-docentes">—</div></div>
+        <div class="metric ok"><div class="metric-lbl">Grupos generados</div><div class="metric-val" id="rep-grupos">—</div></div>
+        <div class="metric warn"><div class="metric-lbl">Conflictos pendientes</div><div class="metric-val" id="rep-conflictos">—</div></div>
+        <div class="metric"><div class="metric-lbl">Grupos sin docente</div><div class="metric-val" id="rep-sin-docente">—</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title" style="margin:0;">Resumen de grupos por materia</div>
+          <button class="btn btn-sm" onclick="exportarReportePDF()">📄 Exportar PDF</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Materia</th><th>Código</th><th>Grupos</th><th>Turno</th><th>Docente</th><th>Estado</th></tr></thead>
+          <tbody id="reporte-tbody"><tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-3);">Cargando...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ APP DOCENTE ══════════════ -->
+<div id="screen-docente" class="screen">
+  <div class="doc-topbar">
+    <div class="doc-topbar-logo">
+      <img src="https://images.squarespace-cdn.com/content/v1/5f46720407ab6957e16cb0c5/340ef60e-0fdf-4d0b-96d4-8a9a01d966b2/Logo_de_la_Universidad_El_Bosque.svg.png" style="width:44px;height:auto;" alt="">
+      <span>SIA · Horarios</span>
+    </div>
+    <div class="doc-topbar-right">
+      <span class="doc-topbar-name" id="doc-topbar-name">Docente</span>
+      <span class="doc-logout-btn" onclick="goLogin()">Cerrar sesión</span>
+    </div>
+  </div>
+  <div class="doc-tabs">
+    <div class="doc-tab active" onclick="goDocPage('info',this)">Mi información</div>
+    <div class="doc-tab" onclick="goDocPage('disponibilidad',this)">Mi disponibilidad</div>
+    <div class="doc-tab" onclick="goDocPage('horario-doc',this)">Mi horario</div>
+  </div>
+  <div class="doc-content">
+
+    <!-- Tab: Info -->
+    <div id="doc-page-info" class="doc-page active">
+      <div class="doc-profile-card" id="doc-profile-card">
+        <div class="doc-profile-avatar" id="doc-avatar">—</div>
+        <div>
+          <div class="doc-profile-name" id="doc-nombre">Cargando...</div>
+          <div class="doc-profile-meta" id="doc-meta">
+            <span>⏳ Cargando datos...</span>
+          </div>
+        </div>
+        <span class="badge badge-green" style="margin-left:auto;" id="doc-estado-badge">Activo</span>
+      </div>
+      <div class="doc-stats">
+        <div class="doc-stat">
+          <div class="doc-stat-val" id="doc-stat-carga-actual">—</div>
+          <div class="doc-stat-lbl">Horas asignadas</div>
+        </div>
+        <div class="doc-stat">
+          <div class="doc-stat-val" id="doc-stat-carga-max">—</div>
+          <div class="doc-stat-lbl">Horas máximas</div>
+        </div>
+        <div class="doc-stat warn">
+          <div class="doc-stat-val" id="doc-stat-disponibles">—</div>
+          <div class="doc-stat-lbl">Franjas disponibles registradas</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Mis materias asignadas</div>
+        <div id="doc-materias-list"><div class="empty-state"><div class="icon">📚</div>Cargando materias...</div></div>
+      </div>
+    </div>
+
+    <!-- Tab: Disponibilidad -->
+    <div id="doc-page-disponibilidad" class="doc-page">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title" style="margin:0;">Mi disponibilidad horaria</div>
+            <p style="font-size:12px;color:var(--text-3);margin-top:4px;">Indica en qué franjas puedes dictar clases. El administrativo usará esto para asignarte grupos.</p>
+          </div>
+        </div>
+        <div class="avail-legend">
+          <span><div class="legend-dot" style="background:var(--green);"></div> Disponible</span>
+          <span><div class="legend-dot" style="background:var(--gold-light);border:1px solid var(--gold-mid);"></div> Preferido (primer clic = disponible, segundo = preferido, tercero = quita)</span>
+          <span><div class="legend-dot" style="background:var(--bg);border:1px solid var(--border);"></div> No disponible</span>
+        </div>
+        <div class="avail-grid" id="doc-avail-grid"></div>
+        <div style="display:flex;gap:8px;margin-top:16px;align-items:center;justify-content:flex-end;">
+          <button class="btn btn-primary" onclick="saveDocDisponibilidad()">Guardar disponibilidad</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Mi horario -->
+    <div id="doc-page-horario-doc" class="doc-page">
+      <div class="card">
+        <div class="card-title">Mi horario asignado — Semestre 2026-I</div>
+        <div id="doc-horario-contenido"><div class="empty-state"><div class="icon">📅</div>Cargando horario...</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════ MODALES ADMIN ══════════════ -->
+
+<!-- GENERAR HORARIO -->
+<div class="modal-overlay" id="gen-modal">
+  <div class="modal-box" style="width:680px;">
+    <h3>Generar horarios automáticamente</h3>
+    <p>Define cuántos grupos abrir por materia y en qué turno. El sistema asignará docentes según disponibilidad y especialidad.</p>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px;">
+      <label style="font-size:13px;font-weight:500;">Semestre:</label>
+      <input type="text" id="gen-semestre" value="2026-I" style="font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius);font-family:'DM Sans',sans-serif;width:120px;">
+      <button class="btn btn-sm" onclick="cargarAsignaturasParam()">Cargar asignaturas</button>
+    </div>
+    <div id="param-container"><div class="empty-state"><div class="icon">📚</div>Haz clic en "Cargar asignaturas" para ver las materias disponibles</div></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+      <button class="btn btn-sm" onclick="hideGenModal()">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="btn-generar" onclick="generarHorario()">Generar horario →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESOLVER CONFLICTO -->
+<div class="modal-overlay" id="resolver-modal">
+  <div class="modal-box">
+    <h3>Resolver conflicto manualmente</h3>
+    <p id="resolver-desc">Asigna un docente y franja disponibles para este grupo.</p>
+    <div style="margin-bottom:12px;">
+      <div style="font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.03em;">Grupo</div>
+      <div style="font-size:14px;font-weight:500;" id="resolver-grupo-info">—</div>
+    </div>
+    <div class="resolver-grid">
+      <div>
+        <div style="font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.03em;">Docente</div>
+        <select class="resolver-select" id="resolver-docente"><option value="">Selecciona un docente...</option></select>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.03em;">Franja horaria</div>
+        <select class="resolver-select" id="resolver-franja"><option value="">Selecciona una franja...</option></select>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+      <button class="btn btn-sm" onclick="hideResolverModal()">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="resolverConflicto()">Confirmar asignación</button>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTRAR DOCENTE -->
+<div class="modal-overlay" id="docente-modal">
+  <div class="modal-box">
+    <h3>Registrar nuevo docente</h3>
+    <p>Completa la información del docente para vincularlo al sistema.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+      <div><label style="font-size:12px;font-weight:500;color:var(--text-2);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.03em;">Nombre completo</label>
+        <input type="text" id="d-nombre" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'DM Sans',sans-serif;"></div>
+      <div><label style="font-size:12px;font-weight:500;color:var(--text-2);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.03em;">Correo institucional</label>
+        <input type="email" id="d-email" placeholder="docente@unbosque.edu.co" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'DM Sans',sans-serif;"></div>
+      <div><label style="font-size:12px;font-weight:500;color:var(--text-2);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.03em;">Contraseña inicial</label>
+        <input type="password" id="d-password" placeholder="Contraseña temporal" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'DM Sans',sans-serif;"></div>
+      <div><label style="font-size:12px;font-weight:500;color:var(--text-2);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.03em;">Tipo vinculación</label>
+        <select id="d-tipo" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'DM Sans',sans-serif;">
+          <option value="TC">Tiempo completo</option>
+          <option value="3/4T">¾ tiempo</option>
+          <option value="MT">Medio tiempo</option>
+          <option value="1/4T">¼ tiempo</option>
+        </select></div>
+      <div><label style="font-size:12px;font-weight:500;color:var(--text-2);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.03em;">Carga máx. horas</label>
+        <input type="number" id="d-carga" value="18" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'DM Sans',sans-serif;"></div>
+      <div><label style="font-size:12px;font-weight:500;color:var(--text-2);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.03em;">Especialidad</label>
+        <select id="d-especialidad" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'DM Sans',sans-serif;">
+          <option value="BASE_DE_DATOS">Bases de Datos</option>
+          <option value="INGENIERIA_DE_SOFTWARE">Ing. de Software</option>
+          <option value="REDES">Redes</option>
+          <option value="SISTEMAS_OPERATIVOS">Sistemas Operativos</option>
+          <option value="INTELIGENCIA_ARTIFICIAL">Inteligencia Artificial</option>
+          <option value="PROGRAMACION">Programación</option>
+          <option value="MATEMATICAS">Matemáticas</option>
+          <option value="GENERAL">General</option>
+        </select></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;padding-top:16px;border-top:1px solid var(--border);">
+      <button class="btn btn-sm" onclick="hideDocenteModal()">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="registrarDocente()">Registrar docente</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8080/api';
+const SEMESTRE = '2026-I';
+
+// Estado global del usuario logueado
+let currentUser = null; // { rol: 'ADMINISTRATIVO'|'DOCENTE', id, nombre }
+
+let allDocentes = [];
+let allGrupos = [];
+let allConflictos = [];
+let currentDocenteId = null;
+let currentConflictoId = null;
+
+// ── TOAST ──
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show ' + type;
+  setTimeout(() => t.className = '', 3000);
+}
+
+// ── LOGIN REAL ──
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-error');
+  const btn = document.getElementById('btn-login');
+
+  if (!email || !pass) {
+    errEl.textContent = 'Por favor ingresa correo y contraseña.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  btn.textContent = 'Entrando...';
+  btn.disabled = true;
+  errEl.style.display = 'none';
+
+  try {
+    const res = await fetch(API + '/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: pass })
+    });
+
+    if (!res.ok) {
+      errEl.textContent = 'Correo o contraseña incorrectos.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    currentUser = await res.json();
+    document.getElementById('screen-login').classList.remove('active');
+
+    if (currentUser.rol === 'ADMINISTRATIVO') {
+      document.getElementById('screen-app').classList.add('active');
+      const initials = currentUser.nombre.split(' ').filter((_,i,a) => i===0||i===a.length-1).map(w=>w[0]).join('').toUpperCase();
+      document.getElementById('sb-av').textContent = initials;
+      document.getElementById('sb-uname').textContent = currentUser.nombre;
+      document.getElementById('sb-urole').textContent = 'Administrativo académico';
+      document.getElementById('sb-role-lbl').textContent = 'Administrativo';
+      document.getElementById('topbar-role-badge').textContent = 'Administrativo';
+      loadDashboard();
+      goPage('dashboard', document.querySelector('.sb-item'));
+    } else if (currentUser.rol === 'DOCENTE') {
+      document.getElementById('screen-docente').classList.add('active');
+      document.getElementById('doc-topbar-name').textContent = currentUser.nombre;
+      loadDoceneteInfo();
+      loadDocDisponibilidad();
+    }
+
+  } catch(e) {
+    errEl.textContent = 'No se pudo conectar al servidor. Verifica que el backend esté corriendo.';
+    errEl.style.display = 'block';
+  } finally {
+    btn.textContent = 'Entrar al sistema →';
+    btn.disabled = false;
+  }
+}
+
+function goLogin() {
+  document.getElementById('screen-app').classList.remove('active');
+  document.getElementById('screen-docente').classList.remove('active');
+  document.getElementById('screen-login').classList.add('active');
+  document.getElementById('login-email').value = '';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-error').style.display = 'none';
+  currentUser = null;
+}
+
+// ── NAV ADMIN ──
+const pageTitles = { dashboard:'Panel principal', horarios:'Horarios', docentes:'Docentes', cursos:'Cursos y grupos', notificaciones:'Notificaciones', reportes:'Reportes' };
+
+function goPage(id, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById('topbar-title').textContent = pageTitles[id] || id;
+  if (navEl) {
+    document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+    navEl.classList.add('active');
+  }
+  if (id === 'horarios') loadHorarios();
+  if (id === 'docentes') loadDocentes();
+  if (id === 'cursos') loadGrupos();
+  if (id === 'notificaciones') loadNotificaciones();
+  if (id === 'reportes') loadReportes();
+}
+
+function switchScheduleTab(tab, el) {
+  document.querySelectorAll('.schedule-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('sv-materias').style.display = tab === 'materias' ? '' : 'none';
+  const sd = document.getElementById('sv-docente');
+  sd.style.display = tab === 'docente' ? 'flex' : 'none';
+  if (tab === 'docente') sd.style.flexDirection = 'column';
+}
+
+// ── NAV DOCENTE ──
+function goDocPage(id, el) {
+  document.querySelectorAll('.doc-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.doc-page').forEach(p => p.classList.remove('active'));
+  document.getElementById('doc-page-' + id).classList.add('active');
+  if (id === 'horario-doc') loadDocHorario();
+}
+
+// ── API HELPERS ──
+async function apiGet(path) {
+  const r = await fetch(API + path);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+async function apiPost(path, body) {
+  const r = await fetch(API + path, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  if (!r.ok) { const t = await r.text(); throw new Error(t || `HTTP ${r.status}`); }
+  return r.json();
+}
+async function apiPatch(path, body) {
+  const r = await fetch(API + path, { method: 'PATCH', headers: {'Content-Type':'application/json'}, body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+// ── HELPERS UI ──
+function diaTag(dia) {
+  const map = { LUNES:'L', MARTES:'Ma', MIERCOLES:'Mi', JUEVES:'J', VIERNES:'V', SABADO:'S' };
+  const cls = { MARTES:'martes', MIERCOLES:'miercoles', JUEVES:'jueves', VIERNES:'viernes' };
+  const d = (dia||'').toUpperCase();
+  return `<span class="day-tag ${cls[d]||''}" style="font-size:10px;width:22px;height:22px;">${map[d]||dia}</span>`;
+}
+function estadoBadge(estado) {
+  const m = { ACTIVO:'badge-green', PENDIENTE_ASIGNACION:'badge-gray', EN_RIESGO:'badge-red', LLENO:'badge-amber', CERRADO:'badge-gray' };
+  const lbl = { ACTIVO:'Activo', PENDIENTE_ASIGNACION:'Sin docente', EN_RIESGO:'En riesgo', LLENO:'Lleno', CERRADO:'Cerrado' };
+  return `<span class="badge ${m[estado]||'badge-gray'}">${lbl[estado]||estado}</span>`;
+}
+function motivoLabel(motivo) {
+  const m = {
+    SIN_DOCENTE_ESPECIALIDAD: '⚡ Sin docente con especialidad requerida',
+    SIN_DISPONIBILIDAD: '📅 Docentes no tienen esa franja disponible',
+    CARGA_MAXIMA_ALCANZADA: '⚠ Todos los docentes al tope de carga',
+    SIN_FRANJA_DISPONIBLE: '🚫 No hay franjas disponibles para ese turno',
+    SIN_DOCENTE_REGISTRADO: '👤 No hay docentes registrados para esta materia'
+  };
+  return m[motivo] || motivo;
+}
+
+// ══════════════════════════════════════════════
+// VISTAS DOCENTE
+// ══════════════════════════════════════════════
+
+async function loadDoceneteInfo() {
+  if (!currentUser) return;
+  try {
+    const doc = await apiGet('/docentes/' + currentUser.id);
+    const initials = doc.nombre.split(' ').filter((_,i,a) => i===0||i===a.length-1).map(w=>w[0]).join('').toUpperCase();
+    document.getElementById('doc-avatar').textContent = initials;
+    document.getElementById('doc-nombre').textContent = doc.nombre;
+    document.getElementById('doc-meta').innerHTML = `
+      <span>📋 ${doc.tipoVinculacion}</span>
+      <span>🎓 ${(doc.especialidad||'').replace(/_/g,' ')}</span>
+    `;
+    document.getElementById('doc-estado-badge').textContent = doc.estado === 'ACTIVO' ? 'Activo' : 'Inactivo';
+    document.getElementById('doc-estado-badge').className = 'badge ' + (doc.estado === 'ACTIVO' ? 'badge-green' : 'badge-amber');
+    document.getElementById('doc-stat-carga-actual').textContent = (doc.cargaActualHoras || 0) + 'h';
+    document.getElementById('doc-stat-carga-max').textContent = (doc.cargaMaxHoras || 0) + 'h';
+
+    // Disponibilidades registradas
+    try {
+      const disp = await apiGet('/docentes/' + currentUser.id + '/disponibilidad');
+      document.getElementById('doc-stat-disponibles').textContent = disp.length;
+    } catch(e) {
+      document.getElementById('doc-stat-disponibles').textContent = '0';
+    }
+
+    // Materias del docente (desde el horario)
+    try {
+      const horario = await apiGet('/horarios/' + SEMESTRE);
+      const misGrupos = (horario.grupos || []).filter(g => g.docente?.id === currentUser.id);
+      if (misGrupos.length === 0) {
+        document.getElementById('doc-materias-list').innerHTML = '<div class="empty-state"><div class="icon">📚</div>Aún no tienes materias asignadas para este semestre</div>';
+      } else {
+        document.getElementById('doc-materias-list').innerHTML = `
+          <table class="data-table">
+            <thead><tr><th>Materia</th><th>Código grupo</th><th>Día</th><th>Franja</th><th>Turno</th></tr></thead>
+            <tbody>${misGrupos.map(g => `
+              <tr>
+                <td><strong>${g.asignatura?.nombre || '—'}</strong></td>
+                <td>${g.codigo}</td>
+                <td>${g.franja ? diaTag(g.franja.diaSemana) : '—'}</td>
+                <td>${g.franja ? `<span class="franja-pill">${g.franja.horaInicio}–${g.franja.horaFin}</span>` : '—'}</td>
+                <td>${g.turno || '—'}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>`;
+      }
+    } catch(e) {
+      document.getElementById('doc-materias-list').innerHTML = '<div class="empty-state"><div class="icon">📅</div>Sin horario generado para este semestre</div>';
+    }
+
+  } catch(e) {
+    toast('Error al cargar tu información', 'error');
+  }
+}
+
+// Disponibilidad editable para el docente
+const DIAS = ['LUNES','MARTES','MIERCOLES','JUEVES','VIERNES'];
+const FRANJAS_DISP = [
+  { label:'7–9 am', inicio:'07:00' }, { label:'9–11 am', inicio:'09:00' },
+  { label:'11–1 pm', inicio:'11:00' }, { label:'2–4 pm', inicio:'14:00' },
+  { label:'4–6 pm', inicio:'16:00' }, { label:'6–8 pm', inicio:'18:00' },
+  { label:'8–10 pm', inicio:'20:00' }
+];
+
+async function loadDocDisponibilidad() {
+  if (!currentUser) return;
+  let dispActual = [];
+  try { dispActual = await apiGet('/docentes/' + currentUser.id + '/disponibilidad'); } catch(e) {}
+
+  const dispMap = {};
+  dispActual.forEach(d => { dispMap[d.diaSemana + '_' + d.franjaInicio] = d.estadoBloque; });
+
+  let html = '<div class="avail-hd"></div>';
+  DIAS.forEach(d => html += `<div class="avail-hd">${d.charAt(0)+d.slice(1).toLowerCase()}</div>`);
+  FRANJAS_DISP.forEach(f => {
+    html += `<div class="avail-hr">${f.label}</div>`;
+    DIAS.forEach(dia => {
+      const key = dia + '_' + f.inicio;
+      const estado = dispMap[key] || '';
+      const cls = estado === 'DISPONIBLE' ? 'on' : estado === 'PREFERIDO' ? 'pref' : '';
+      html += `<div class="avail-slot ${cls}" onclick="toggleSlot(this)" data-dia="${dia}" data-franja="${f.inicio}"></div>`;
+    });
+  });
+  document.getElementById('doc-avail-grid').innerHTML = html;
+}
+
+function toggleSlot(el) {
+  if (el.classList.contains('on')) { el.classList.remove('on'); el.classList.add('pref'); }
+  else if (el.classList.contains('pref')) { el.classList.remove('pref'); }
+  else { el.classList.add('on'); }
+}
+
+async function saveDocDisponibilidad() {
+  if (!currentUser) return;
+  const slots = document.querySelectorAll('#doc-avail-grid .avail-slot');
+  const disponibilidades = [];
+  slots.forEach(sl => {
+    const estado = sl.classList.contains('on') ? 'DISPONIBLE' : sl.classList.contains('pref') ? 'PREFERIDO' : null;
+    if (estado) disponibilidades.push({ diaSemana: sl.dataset.dia, franjaInicio: sl.dataset.franja, estadoBloque: estado });
+  });
+  try {
+    await fetch(`${API}/docentes/${currentUser.id}/disponibilidad`, {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(disponibilidades)
+    });
+    toast('Disponibilidad guardada correctamente');
+    // Actualiza el contador en la pestaña de info
+    document.getElementById('doc-stat-disponibles').textContent = disponibilidades.length;
+  } catch(e) { toast('Error al guardar disponibilidad', 'error'); }
+}
+
+async function loadDocHorario() {
+  if (!currentUser) return;
+  try {
+    const horario = await apiGet('/horarios/' + SEMESTRE);
+    const misGrupos = (horario.grupos || []).filter(g => g.docente?.id === currentUser.id);
+    if (misGrupos.length === 0) {
+      document.getElementById('doc-horario-contenido').innerHTML = '<div class="empty-state"><div class="icon">📅</div>No tienes grupos asignados en este semestre todavía</div>';
+      return;
+    }
+    // Organizar por día
+    const porDia = {};
+    DIAS.forEach(d => porDia[d] = []);
+    misGrupos.forEach(g => { if (g.franja?.diaSemana) porDia[g.franja.diaSemana]?.push(g); });
+
+    document.getElementById('doc-horario-contenido').innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;">
+        ${DIAS.map(dia => `
+          <div>
+            <div style="font-size:11px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;text-align:center;">${dia.charAt(0)+dia.slice(1).toLowerCase()}</div>
+            ${porDia[dia].length === 0
+              ? '<div style="height:60px;border-radius:8px;background:var(--bg);border:1px dashed var(--border);"></div>'
+              : porDia[dia].map(g => `
+                <div style="padding:10px 12px;background:var(--green-light);border:1px solid var(--green-mid);border-radius:8px;margin-bottom:6px;">
+                  <div style="font-size:12px;font-weight:600;color:var(--green);">${g.asignatura?.nombre || '—'}</div>
+                  <div style="font-size:11px;color:var(--text-3);margin-top:3px;">${g.franja?.horaInicio}–${g.franja?.horaFin}</div>
+                  <div style="font-size:11px;color:var(--text-3);">Grupo ${g.codigo}</div>
+                </div>`).join('')
+            }
+          </div>`).join('')}
+      </div>
+    `;
+  } catch(e) {
+    document.getElementById('doc-horario-contenido').innerHTML = '<div class="empty-state"><div class="icon">⚠</div>Sin horario generado para este semestre</div>';
+  }
+}
+
+// ══════════════════════════════════════════════
+// VISTAS ADMIN (igual que antes)
+// ══════════════════════════════════════════════
+
+async function loadDashboard() {
+  try {
+    const [docentes, horario, conflictos] = await Promise.allSettled([
+      apiGet('/docentes'), apiGet('/horarios/' + SEMESTRE), apiGet('/conflictos/pendientes/' + SEMESTRE)
+    ]);
+    const docs = docentes.status === 'fulfilled' ? docentes.value : [];
+    const grupos = (horario.status === 'fulfilled' && horario.value.grupos) ? horario.value.grupos : [];
+    const conf = conflictos.status === 'fulfilled' ? conflictos.value : [];
+    allDocentes = docs; allGrupos = grupos; allConflictos = conf;
+    const sinDocente = grupos.filter(g => !g.docente).length;
+    const activos = docs.filter(d => d.estado === 'ACTIVO').length;
+
+    document.getElementById('dash-metrics').innerHTML = `
+      <div class="metric ok"><div class="metric-lbl">Docentes activos</div><div class="metric-val">${activos}</div><div class="metric-sub">${docs.length} registrados</div></div>
+      <div class="metric"><div class="metric-lbl">Grupos generados</div><div class="metric-val">${grupos.length}</div><div class="metric-sub">Semestre ${SEMESTRE}</div></div>
+      <div class="metric ${conf.length > 0 ? 'warn' : 'ok'}"><div class="metric-lbl">Conflictos pendientes</div><div class="metric-val">${conf.length}</div><div class="metric-sub">${conf.length > 0 ? 'Requieren atención' : 'Sin conflictos'}</div></div>
+      <div class="metric ${sinDocente > 0 ? 'warn' : 'ok'}"><div class="metric-lbl">Grupos sin docente</div><div class="metric-val">${sinDocente}</div><div class="metric-sub">${sinDocente > 0 ? 'Asignación manual' : 'Todos asignados'}</div></div>
+    `;
+    if (conf.length > 0) { const b = document.getElementById('notif-badge'); b.style.display = ''; b.textContent = conf.length; }
+
+    let alertsHtml = '';
+    if (conf.length > 0) alertsHtml += `<div class="alert alert-red"><div class="alert-text"><div class="alert-title">${conf.length} conflicto(s) pendiente(s)</div><div class="alert-desc">Ve a Notificaciones para resolver cada uno manualmente.</div></div></div>`;
+    if (sinDocente > 0) alertsHtml += `<div class="alert alert-amber"><div class="alert-text"><div class="alert-title">${sinDocente} grupo(s) sin docente asignado</div><div class="alert-desc">El algoritmo no pudo asignar docente automáticamente.</div></div></div>`;
+    if (grupos.length > 0 && conf.length === 0) alertsHtml += `<div class="alert alert-green"><div class="alert-text"><div class="alert-title">✓ Horario generado sin conflictos</div><div class="alert-desc">${grupos.length} grupos asignados con restricciones respetadas.</div></div></div>`;
+    if (grupos.length === 0) alertsHtml += `<div class="alert alert-amber"><div class="alert-text"><div class="alert-title">Sin horario generado</div><div class="alert-desc">Usa "Generar horarios" para crear el horario del semestre.</div></div></div>`;
+    document.getElementById('dash-alerts').innerHTML = alertsHtml || '<div class="alert alert-green"><div class="alert-text"><div class="alert-title">✓ Todo en orden</div></div></div>';
+
+    const manana = grupos.filter(g => g.turno === 'MANANA').length;
+    const tarde = grupos.filter(g => g.turno === 'TARDE').length;
+    const noche = grupos.filter(g => g.turno === 'NOCHE').length;
+    const maxT = Math.max(manana, tarde, noche, 1);
+    document.getElementById('dash-turno-chart').innerHTML = `
+      <div class="bar-wrap"><div class="bar" style="height:${(manana/maxT)*90}%;background:var(--green);"></div><div class="bar-val">${manana}</div><div class="bar-lbl">Mañana</div></div>
+      <div class="bar-wrap"><div class="bar" style="height:${(tarde/maxT)*90}%;background:var(--gold);"></div><div class="bar-val">${tarde}</div><div class="bar-lbl">Tarde</div></div>
+      <div class="bar-wrap"><div class="bar" style="height:${(noche/maxT)*90}%;background:var(--blue);opacity:0.8;"></div><div class="bar-val">${noche}</div><div class="bar-lbl">Noche</div></div>
+    `;
+    if (grupos.length === 0) {
+      document.getElementById('dash-grupos-table').innerHTML = '<div class="empty-state"><div class="icon">📅</div>Sin grupos generados. Crea la parametrización y genera el horario.</div>';
+    } else {
+      document.getElementById('dash-grupos-table').innerHTML = `
+        <table class="data-table">
+          <thead><tr><th>Código</th><th>Materia</th><th>Docente</th><th>Turno</th><th>Franja</th><th>Estado</th></tr></thead>
+          <tbody>${grupos.slice(0,8).map(g => `
+            <tr>
+              <td>${g.codigo}</td>
+              <td>${g.asignatura?.nombre || '—'}</td>
+              <td>${g.docente?.nombre || '<span style="color:var(--text-3)">Sin docente</span>'}</td>
+              <td>${g.turno || '—'}</td>
+              <td>${g.franja ? g.franja.diaSemana + ' ' + g.franja.horaInicio : '—'}</td>
+              <td>${estadoBadge(g.estado)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+        ${grupos.length > 8 ? `<div style="font-size:12px;color:var(--text-3);padding:10px 0;text-align:center;">Mostrando 8 de ${grupos.length} grupos</div>` : ''}
+      `;
+    }
+  } catch(e) {
+    document.getElementById('dash-metrics').innerHTML = '<div style="color:var(--text-3);font-size:13px;padding:12px;grid-column:1/-1;">No se pudo conectar al servidor. Verifica que el backend esté corriendo en localhost:8080</div>';
+  }
+}
+
+async function loadHorarios() {
+  const sem = document.getElementById('sem-select')?.value || SEMESTRE;
+  try {
+    const horario = await apiGet('/horarios/' + sem);
+    const grupos = horario.grupos || [];
+    renderMateriaSearch(grupos);
+    renderAllSessions(grupos);
+    renderTeacherSchedule(grupos);
+  } catch(e) {
+    document.getElementById('search-results').innerHTML = '<div class="empty-state"><div class="icon">📅</div>Sin horario generado para este semestre</div>';
+    document.getElementById('all-sessions').innerHTML = '<div class="empty-state"><div class="icon">📋</div>Sin sesiones</div>';
+    document.getElementById('teacher-schedule-wrap').innerHTML = '<div class="empty-state"><div class="icon">👤</div>Sin datos de docentes</div>';
+  }
+}
+
+function renderMateriaSearch(grupos) {
+  const byMateria = {};
+  grupos.forEach(g => {
+    const cod = g.asignatura?.codigo || 'SIN';
+    if (!byMateria[cod]) byMateria[cod] = { nombre: g.asignatura?.nombre || cod, codigo: cod, grupos: [] };
+    byMateria[cod].grupos.push(g);
+  });
+  const html = Object.values(byMateria).map(m => `
+    <div class="result-card" data-materia="${m.nombre.toLowerCase()} ${m.codigo.toLowerCase()}">
+      <div class="result-materia-header">
+        <div><div class="result-materia-name">${m.nombre}</div><div style="font-size:12px;color:var(--text-3);margin-top:2px;">${m.grupos.length} grupo(s) · Código: ${m.codigo}</div></div>
+        <span class="badge badge-green">${m.grupos.length} grupos</span>
+      </div>
+      <div class="result-sessions-grid">
+        ${m.grupos.map(g => g.franja ? `
+          <div class="result-session-chip">
+            <span class="chip-day">${g.franja.diaSemana?.substring(0,3) || '—'}</span>
+            <span class="chip-time">${g.franja.horaInicio}–${g.franja.horaFin}</span>
+            <span class="chip-group">${g.codigo} · ${g.docente?.nombre?.split(' ').slice(-2).join(' ') || 'Sin docente'}</span>
+          </div>` : '').join('')}
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('search-results').innerHTML = html || '<div class="empty-state"><div class="icon">📚</div>Sin materias</div>';
+}
+
+function renderAllSessions(grupos) {
+  if (grupos.length === 0) { document.getElementById('all-sessions').innerHTML = '<div class="empty-state"><div class="icon">📋</div>Sin sesiones</div>'; return; }
+  document.getElementById('all-sessions').innerHTML = grupos.map(g => `
+    <div class="session-row">
+      <div><div class="session-materia"><span class="session-dot" style="background:var(--green);"></span>${g.asignatura?.nombre || '—'}</div><div class="session-group">${g.codigo}</div></div>
+      <div style="font-size:13px;">${g.docente?.nombre?.split(' ').slice(-2).join(' ') || '<span style="color:var(--text-3)">Sin docente</span>'}</div>
+      <div>${g.franja ? diaTag(g.franja.diaSemana) : '—'}</div>
+      <div style="font-size:12px;color:var(--text-2);">${g.franja ? g.franja.horaInicio + ' – ' + g.franja.horaFin : '—'}</div>
+      ${estadoBadge(g.estado)}
+      <button class="btn btn-sm">Ver</button>
+    </div>
+  `).join('');
+}
+
+function renderTeacherSchedule(grupos) {
+  const byDocente = {};
+  grupos.forEach(g => {
+    if (!g.docente) return;
+    const id = g.docente.id;
+    if (!byDocente[id]) byDocente[id] = { ...g.docente, grupos: [] };
+    byDocente[id].grupos.push(g);
+  });
+  const html = Object.values(byDocente).map(d => {
+    const initials = d.nombre.split(' ').filter((_,i,a) => i===0||i===a.length-1).map(w=>w[0]).join('');
+    const cargaOk = d.cargaActualHoras <= d.cargaMaxHoras;
+    return `
+      <div class="teacher-block">
+        <div class="teacher-block-header">
+          <div class="teacher-avatar">${initials}</div>
+          <div><div class="teacher-info-name">${d.nombre}</div><div class="teacher-info-meta">${d.tipoVinculacion} · ${d.cargaActualHoras}h / ${d.cargaMaxHoras}h máx.</div></div>
+          <span class="badge ${cargaOk ? 'badge-green' : 'badge-red'}" style="margin-left:auto;">${cargaOk ? 'Carga OK' : 'Sobrecarga'}</span>
+        </div>
+        <div class="teacher-subjects">
+          <div style="display:grid;grid-template-columns:2fr 1fr 1fr;font-size:11px;font-weight:500;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em;padding:6px 0 10px;border-bottom:1px solid var(--border);gap:12px;">
+            <span>Materia / Grupo</span><span>Día</span><span>Franja</span>
+          </div>
+          ${d.grupos.map(g => `
+            <div class="teacher-subject-row">
+              <div><div style="font-weight:500;">${g.asignatura?.nombre || '—'}</div><div style="font-size:12px;color:var(--text-3);">${g.codigo}</div></div>
+              <div>${g.franja ? diaTag(g.franja.diaSemana) : '—'}</div>
+              <div>${g.franja ? `<span class="franja-pill">${g.franja.horaInicio}–${g.franja.horaFin}</span>` : '—'}</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }).join('');
+  document.getElementById('teacher-schedule-wrap').innerHTML = html || '<div class="empty-state"><div class="icon">👤</div>Sin docentes asignados</div>';
+}
+
+function filterMaterias(val) {
+  const q = val.toLowerCase().trim();
+  document.querySelectorAll('.result-card').forEach(card => {
+    card.style.display = (!q || card.dataset.materia?.includes(q)) ? '' : 'none';
+  });
+}
+
+// ── DOCENTES (admin - solo lectura disponibilidad) ──
+async function loadDocentes() {
+  try {
+    const docs = await apiGet('/docentes');
+    allDocentes = docs;
+    renderDocentes(docs);
+  } catch(e) {
+    document.getElementById('docentes-tbody').innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--red);">Error al cargar docentes</td></tr>';
+  }
+}
+
+function renderDocentes(docs) {
+  if (docs.length === 0) {
+    document.getElementById('docentes-tbody').innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-3);">Sin docentes registrados</td></tr>';
+    return;
+  }
+  document.getElementById('docentes-tbody').innerHTML = docs.map(d => `
+    <tr>
+      <td><strong>${d.nombre}</strong></td>
+      <td>${d.tipoVinculacion}</td>
+      <td>${d.cargaMaxHoras} h</td>
+      <td>${d.cargaActualHoras} h</td>
+      <td><span class="badge badge-blue" style="font-size:10px;">${d.especialidad?.replace(/_/g,' ') || '—'}</span></td>
+      <td>${d.estado === 'ACTIVO' ? '<span class="badge badge-green">Activo</span>' : '<span class="badge badge-amber">Pendiente</span>'}</td>
+      <td><button class="btn btn-sm" onclick="showDisponibilidadAdmin(${d.id},'${d.nombre}')">Ver disponibilidad</button></td>
+    </tr>
+  `).join('');
+}
+
+function filterDocentes(val) {
+  const q = val.toLowerCase();
+  const tipo = document.getElementById('tipo-filter').value;
+  const filtered = allDocentes.filter(d =>
+    (!q || d.nombre.toLowerCase().includes(q)) && (!tipo || d.tipoVinculacion === tipo)
+  );
+  renderDocentes(filtered);
+}
+
+// Disponibilidad SOLO LECTURA para admin
+async function showDisponibilidadAdmin(docenteId, nombre) {
+  document.getElementById('avail-title').textContent = `Disponibilidad — ${nombre}`;
+  document.getElementById('avail-card').style.display = '';
+  let dispActual = [];
+  try { dispActual = await apiGet('/docentes/' + docenteId + '/disponibilidad'); } catch(e) {}
+  const dispMap = {};
+  dispActual.forEach(d => { dispMap[d.diaSemana + '_' + d.franjaInicio] = d.estadoBloque; });
+  let html = '<div class="avail-hd"></div>';
+  DIAS.forEach(d => html += `<div class="avail-hd">${d.charAt(0)+d.slice(1).toLowerCase()}</div>`);
+  FRANJAS_DISP.forEach(f => {
+    html += `<div class="avail-hr">${f.label}</div>`;
+    DIAS.forEach(dia => {
+      const key = dia + '_' + f.inicio;
+      const estado = dispMap[key] || '';
+      const cls = estado === 'DISPONIBLE' ? 'on' : estado === 'PREFERIDO' ? 'pref' : '';
+      // readonly: no tiene onclick
+      html += `<div class="avail-slot readonly ${cls}" data-dia="${dia}" data-franja="${f.inicio}"></div>`;
+    });
+  });
+  document.getElementById('avail-grid').innerHTML = html;
+  document.getElementById('avail-card').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── GRUPOS ──
+async function loadGrupos() {
+  try {
+    const horario = await apiGet('/horarios/' + SEMESTRE);
+    allGrupos = horario.grupos || [];
+    renderGrupos(allGrupos);
+    document.getElementById('cursos-semestre').textContent = SEMESTRE;
+  } catch(e) {
+    document.getElementById('grupos-tbody').innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-3);">Sin horario generado</td></tr>';
+  }
+}
+
+function renderGrupos(grupos) {
+  if (grupos.length === 0) { document.getElementById('grupos-tbody').innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-3);">Sin grupos</td></tr>'; return; }
+  document.getElementById('grupos-tbody').innerHTML = grupos.map(g => `
+    <tr>
+      <td>${g.codigo}</td>
+      <td>${g.asignatura?.nombre || '—'}</td>
+      <td>${g.docente?.nombre || '<span style="color:var(--text-3)">Sin docente</span>'}</td>
+      <td>${g.turno || '—'}</td>
+      <td style="font-size:12px;">${g.franja ? g.franja.diaSemana + ' ' + g.franja.horaInicio : '—'}</td>
+      ${estadoBadge(g.estado)}
+      <td>${g.asignacionManual ? '<span class="badge badge-purple">Manual</span>' : g.asignacionFueraEspecialidad ? '<span class="badge badge-amber">Fuera especialidad</span>' : '<span class="badge badge-green">Automática</span>'}</td>
+    </tr>
+  `).join('');
+}
+
+function filterGrupos(val) {
+  const q = val.toLowerCase();
+  const estado = document.getElementById('estado-filter').value;
+  const filtered = allGrupos.filter(g =>
+    (!q || g.codigo.toLowerCase().includes(q) || g.asignatura?.nombre?.toLowerCase().includes(q)) &&
+    (!estado || g.estado === estado)
+  );
+  renderGrupos(filtered);
+}
+
+// ── NOTIFICACIONES ──
+async function loadNotificaciones() {
+  try {
+    const [conflictos, docentes] = await Promise.all([
+      apiGet('/conflictos/pendientes/' + SEMESTRE), apiGet('/docentes')
+    ]);
+    allConflictos = conflictos; allDocentes = docentes;
+    renderConflictos(conflictos);
+    renderDocentesSinDisp(docentes);
+    const b = document.getElementById('notif-badge');
+    if (conflictos.length > 0) { b.style.display=''; b.textContent=conflictos.length; } else { b.style.display='none'; }
+    document.getElementById('conflictos-count-badge').textContent = conflictos.length + ' pendientes';
+  } catch(e) {
+    document.getElementById('conflictos-list').innerHTML = '<div class="empty-state"><div class="icon">⚠</div>Error al cargar conflictos</div>';
+  }
+}
+
+function renderConflictos(conflictos) {
+  if (conflictos.length === 0) { document.getElementById('conflictos-list').innerHTML = '<div class="empty-state"><div class="icon">✅</div>Sin conflictos pendientes</div>'; return; }
+  document.getElementById('conflictos-list').innerHTML = conflictos.map(c => `
+    <div class="notif-item">
+      <div class="notif-icon" style="background:var(--amber-light);">⚡</div>
+      <div class="notif-body">
+        <div class="notif-title">Grupo sin asignar — ${c.grupo?.codigo || 'Desconocido'}</div>
+        <div class="notif-desc">${motivoLabel(c.motivo)}</div>
+        <div class="notif-desc" style="margin-top:4px;">${c.descripcion || ''}</div>
+        <div class="notif-time">${new Date(c.fechaDeteccion).toLocaleString('es-CO')}</div>
+        <div class="notif-actions">
+          <button class="btn btn-primary btn-sm" onclick="showResolverModal(${c.id},'${c.grupo?.codigo||''}','${c.descripcion?.replace(/'/g,'')||''}')">Resolver manualmente</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderDocentesSinDisp(docentes) {
+  const activos = docentes.filter(d => d.estado === 'ACTIVO');
+  document.getElementById('docentes-sin-disp').innerHTML = activos.length > 0
+    ? activos.map(d => `
+        <div class="notif-item">
+          <div class="notif-icon" style="background:var(--blue-light);">👤</div>
+          <div class="notif-body">
+            <div class="notif-title">${d.nombre}</div>
+            <div class="notif-desc">${d.tipoVinculacion} · ${d.cargaActualHoras}h / ${d.cargaMaxHoras}h</div>
+            <div class="notif-actions">
+              <button class="btn btn-sm" onclick="showDisponibilidadAdmin(${d.id},'${d.nombre}');goPage('docentes',null)">Ver disponibilidad</button>
+            </div>
+          </div>
+        </div>`).join('')
+    : '<div class="empty-state"><div class="icon">✅</div>Sin docentes activos</div>';
+}
+
+// ── RESOLVER CONFLICTO ──
+async function showResolverModal(conflictoId, grupoCodigo, desc) {
+  currentConflictoId = conflictoId;
+  document.getElementById('resolver-grupo-info').textContent = grupoCodigo;
+  document.getElementById('resolver-desc').textContent = desc || 'Asigna un docente y franja para este grupo.';
+  const docSelect = document.getElementById('resolver-docente');
+  const franjaSelect = document.getElementById('resolver-franja');
+  docSelect.innerHTML = '<option value="">Selecciona un docente...</option>';
+  franjaSelect.innerHTML = '<option value="">Selecciona una franja...</option>';
+  try {
+    const [docs, franjas] = await Promise.all([apiGet('/docentes'), apiGet('/franjas')]);
+    docs.filter(d => d.estado === 'ACTIVO').forEach(d => {
+      docSelect.innerHTML += `<option value="${d.id}">${d.nombre} (${d.tipoVinculacion} · ${d.cargaActualHoras}/${d.cargaMaxHoras}h)</option>`;
+    });
+    franjas.forEach(f => {
+      franjaSelect.innerHTML += `<option value="${f.id}">${f.diaSemana} ${f.horaInicio}–${f.horaFin} (${f.turno})</option>`;
+    });
+  } catch(e) { toast('Error cargando opciones', 'error'); }
+  document.getElementById('resolver-modal').classList.add('open');
+}
+function hideResolverModal() { document.getElementById('resolver-modal').classList.remove('open'); }
+
+async function resolverConflicto() {
+  const docenteId = document.getElementById('resolver-docente').value;
+  const franjaId = document.getElementById('resolver-franja').value;
+  if (!docenteId || !franjaId) { toast('Selecciona docente y franja', 'error'); return; }
+  try {
+    await fetch(`${API}/conflictos/${currentConflictoId}/resolver?docenteId=${docenteId}&franjaId=${franjaId}&adminId=${currentUser?.id||1}`, { method: 'PATCH' });
+    toast('Conflicto resuelto correctamente');
+    hideResolverModal();
+    loadNotificaciones();
+    loadDashboard();
+  } catch(e) { toast('Error al resolver conflicto', 'error'); }
+}
+
+// ── GESTIÓN DEL SELECTOR DE SEMESTRE ──
+function agregarSemestreAlSelector(sem) {
+  const sel = document.getElementById('sem-select');
+  if (!sel) return;
+  // Verificar si ya existe la opción
+  const existe = Array.from(sel.options).some(opt => opt.value === sem);
+  if (!existe) {
+    const opt = document.createElement('option');
+    opt.value = sem;
+    opt.textContent = 'Semestre ' + sem;
+    // Insertar al principio (más reciente primero)
+    sel.insertBefore(opt, sel.firstChild);
+  }
+  // Seleccionar el semestre recién creado
+  sel.value = sem;
+  // Actualizar el badge de la topbar
+  const topbarSem = document.getElementById('topbar-sem');
+  if (topbarSem) topbarSem.textContent = 'Semestre ' + sem;
+}
+
+// ── GENERAR HORARIO ──
+function showGenModal() { document.getElementById('gen-modal').classList.add('open'); }
+function hideGenModal() { document.getElementById('gen-modal').classList.remove('open'); }
+
+async function cargarAsignaturasParam() {
+  const sem = document.getElementById('gen-semestre').value.trim();
+  if (!sem) { toast('Ingresa el semestre', 'error'); return; }
+  document.getElementById('param-container').innerHTML = '<div class="empty-state"><div class="icon">⏳</div>Cargando asignaturas...</div>';
+  try {
+    let paramExistente = [];
+    try { paramExistente = await apiGet('/parametrizacion/' + sem); } catch(e) {}
+    const paramMap = {};
+    paramExistente.forEach(p => { paramMap[p.asignatura.codigo] = p; });
+    const pensums = await apiGet('/pensums/activos');
+    let asignaturas = [];
+    for (const p of pensums) {
+      const asis = await apiGet('/asignaturas/pensum/' + p.id);
+      asignaturas = asignaturas.concat(asis);
+    }
+    if (asignaturas.length === 0) { document.getElementById('param-container').innerHTML = '<div class="empty-state"><div class="icon">📚</div>No hay asignaturas registradas.</div>'; return; }
+    let horarioExiste = false;
+    try { await apiGet('/horarios/' + sem); horarioExiste = true; } catch(e) {}
+    if (horarioExiste) {
+      document.getElementById('param-container').innerHTML = `<div class="alert alert-amber"><div class="alert-text"><div class="alert-title">Ya existe un horario para ${sem}</div><div class="alert-desc">Borra el horario actual para generar uno nuevo.</div></div></div>`;
+      return;
+    }
+    document.getElementById('param-container').innerHTML = `
+      <div style="font-size:12px;color:var(--text-3);margin-bottom:8px;">Define cuántos grupos abrir por materia.</div>
+      <table class="param-table">
+        <thead><tr><th>Materia</th><th>Pensum</th><th>Total grupos</th><th>Mañana</th><th>Tarde</th><th>Noche</th></tr></thead>
+        <tbody>${asignaturas.map(a => {
+          const p = paramMap[a.codigo];
+          return `<tr>
+            <td><strong>${a.nombre}</strong><div style="font-size:11px;color:var(--text-3);">${a.codigo} · ${a.horasSemanales}h/sem</div></td>
+            <td style="font-size:12px;">${a.pensum?.nombre || '—'}</td>
+            <td><input type="number" min="0" max="20" value="${p?.totalGrupos||2}" data-codigo="${a.codigo}" data-campo="total" onchange="updateTotal(this)" style="width:54px;"></td>
+            <td><input type="number" min="0" max="20" value="${p?.gruposManana||1}" data-codigo="${a.codigo}" data-campo="manana" style="width:54px;"></td>
+            <td><input type="number" min="0" max="20" value="${p?.gruposTarde||1}" data-codigo="${a.codigo}" data-campo="tarde" style="width:54px;"></td>
+            <td><input type="number" min="0" max="20" value="${p?.gruposNoche||0}" data-codigo="${a.codigo}" data-campo="noche" style="width:54px;"></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>`;
+    window._asignaturasParam = asignaturas;
+  } catch(e) {
+    document.getElementById('param-container').innerHTML = '<div class="empty-state"><div class="icon">⚠</div>Error al cargar asignaturas.</div>';
+  }
+}
+
+function updateTotal(input) {
+  const val = parseInt(input.value)||0;
+  const row = input.closest('tr');
+  const manana = row.querySelector('[data-campo="manana"]');
+  const tarde = row.querySelector('[data-campo="tarde"]');
+  if (val >= 2) { manana.value = Math.ceil(val/2); tarde.value = Math.floor(val/2); }
+}
+
+async function generarHorario() {
+  const sem = document.getElementById('gen-semestre').value.trim();
+  if (!sem) { toast('Ingresa el semestre', 'error'); return; }
+  const asignaturas = window._asignaturasParam;
+  if (!asignaturas) { toast('Carga las asignaturas primero', 'error'); return; }
+  const parametrizaciones = asignaturas.map(a => {
+    const row = document.querySelector(`[data-codigo="${a.codigo}"][data-campo="total"]`)?.closest('tr');
+    if (!row) return null;
+    const total = parseInt(row.querySelector('[data-campo="total"]').value)||0;
+    const manana = parseInt(row.querySelector('[data-campo="manana"]').value)||0;
+    const tarde = parseInt(row.querySelector('[data-campo="tarde"]').value)||0;
+    const noche = parseInt(row.querySelector('[data-campo="noche"]').value)||0;
+    if (manana + tarde + noche !== total) return { _error: true, nombre: a.nombre, total, suma: manana+tarde+noche };
+    return { asignatura: { codigo: a.codigo }, totalGrupos: total, gruposManana: manana, gruposTarde: tarde, gruposNoche: noche };
+  }).filter(Boolean);
+  const errors = parametrizaciones.filter(p => p._error);
+  if (errors.length > 0) { toast(`Error: suma de turnos no coincide en "${errors[0].nombre}"`, 'error'); return; }
+  const btn = document.getElementById('btn-generar');
+  btn.innerHTML = '<span class="spinner"></span>Generando...';
+  btn.disabled = true;
+  try {
+    await apiPost('/parametrizacion/' + sem, parametrizaciones);
+    const resultado = await apiPost('/horarios/generar/' + sem, null);
+    hideGenModal();
+    // Agregar el semestre al selector si no existe
+    agregarSemestreAlSelector(sem);
+    toast(`Horario generado: ${resultado.grupos?.length || 0} grupos asignados`);
+    loadDashboard();
+    if (document.getElementById('page-horarios').classList.contains('active')) loadHorarios();
+  } catch(e) {
+    toast('Error: ' + (e.message || 'No se pudo generar el horario'), 'error');
+  } finally {
+    btn.innerHTML = 'Generar horario →';
+    btn.disabled = false;
+  }
+}
+
+// ── REGISTRAR DOCENTE (con email y password) ──
+function showDocenteModal() { document.getElementById('docente-modal').classList.add('open'); }
+function hideDocenteModal() { document.getElementById('docente-modal').classList.remove('open'); }
+
+async function registrarDocente() {
+  const nombre = document.getElementById('d-nombre').value.trim();
+  const email = document.getElementById('d-email').value.trim();
+  const password = document.getElementById('d-password').value.trim();
+  if (!nombre) { toast('Ingresa el nombre', 'error'); return; }
+  if (!email) { toast('Ingresa el correo', 'error'); return; }
+  if (!password) { toast('Ingresa una contraseña inicial', 'error'); return; }
+  const body = {
+    nombre, email, password,
+    tipoVinculacion: document.getElementById('d-tipo').value,
+    cargaMaxHoras: parseInt(document.getElementById('d-carga').value)||18,
+    especialidad: document.getElementById('d-especialidad').value,
+    estado: 'ACTIVO', cargaActualHoras: 0
+  };
+  try {
+    await apiPost('/docentes', body);
+    toast('Docente registrado correctamente');
+    hideDocenteModal();
+    loadDocentes();
+  } catch(e) { toast('Error al registrar docente', 'error'); }
+}
+
+// ── REPORTES ──
+async function loadReportes() {
+  try {
+    const [docs, horario, conflictos] = await Promise.allSettled([
+      apiGet('/docentes'), apiGet('/horarios/'+SEMESTRE), apiGet('/conflictos/pendientes/'+SEMESTRE)
+    ]);
+    const grupos = (horario.status==='fulfilled' && horario.value.grupos) ? horario.value.grupos : [];
+    const docsArr = docs.status==='fulfilled' ? docs.value : [];
+    const confArr = conflictos.status==='fulfilled' ? conflictos.value : [];
+    document.getElementById('rep-docentes').textContent = docsArr.filter(d=>d.estado==='ACTIVO').length;
+    document.getElementById('rep-grupos').textContent = grupos.length;
+    document.getElementById('rep-conflictos').textContent = confArr.length;
+    document.getElementById('rep-sin-docente').textContent = grupos.filter(g=>!g.docente).length;
+    if (grupos.length === 0) { document.getElementById('reporte-tbody').innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-3);">Sin horario generado</td></tr>'; return; }
+    document.getElementById('reporte-tbody').innerHTML = grupos.map(g => `
+      <tr>
+        <td>${g.asignatura?.nombre||'—'}</td>
+        <td style="font-size:12px;color:var(--text-3);">${g.asignatura?.codigo||'—'}</td>
+        <td>${g.codigo}</td>
+        <td>${g.turno||'—'}</td>
+        <td>${g.docente?.nombre||'<span style="color:var(--text-3)">Sin docente</span>'}</td>
+        <td>${estadoBadge(g.estado)}</td>
+      </tr>`).join('');
+  } catch(e) {
+    document.getElementById('reporte-tbody').innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--red);">Error al cargar reportes</td></tr>';
+  }
+}
+
+// ── CERRAR MODALES AL HACER CLICK FUERA ──
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════════
+// EXPORTAR PDF — HORARIOS
+// ══════════════════════════════════════════════
+async function exportarHorarioPDF() {
+  const btn = event.currentTarget;
+  const originalText = btn.textContent;
+  btn.innerHTML = '<span class="spinner" style="border-top-color:var(--green);border-color:rgba(0,0,0,0.15);"></span>Generando...';
+  btn.disabled = true;
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const sem = document.getElementById('sem-select')?.value || SEMESTRE;
+
+    // Detectar vista activa
+    const vistaDocente = document.getElementById('sv-docente').style.display !== 'none';
+
+    let grupos = [];
+    try {
+      const horario = await apiGet('/horarios/' + sem);
+      grupos = horario.grupos || [];
+    } catch(e) {
+      toast('No hay horario cargado para exportar', 'error');
+      return;
+    }
+
+    if (grupos.length === 0) {
+      toast('Sin datos de horario para exportar', 'error');
+      return;
+    }
+
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const pW = doc.internal.pageSize.getWidth();
+
+    // ── Encabezado ──
+    doc.setFillColor(0, 77, 52); // --green-dark
+    doc.rect(0, 0, pW, 22, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(13);
+    doc.setFont('helvetica', 'bold');
+    doc.text('SIA · Horarios — Universidad El Bosque', 14, 10);
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`Semestre ${sem}  ·  Exportado el ${new Date().toLocaleDateString('es-CO', { day:'2-digit', month:'long', year:'numeric' })}`, 14, 17);
+
+    doc.setTextColor(30, 30, 30);
+
+    if (!vistaDocente) {
+      // ── Vista: Todas las sesiones ──
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Horario por materia — Todas las sesiones', 14, 30);
+
+      // Agrupar por materia para sección agrupada
+      const byMateria = {};
+      grupos.forEach(g => {
+        const cod = g.asignatura?.codigo || 'SIN';
+        if (!byMateria[cod]) byMateria[cod] = { nombre: g.asignatura?.nombre || cod, codigo: cod, grupos: [] };
+        byMateria[cod].grupos.push(g);
+      });
+
+      const body = grupos.map(g => [
+        g.asignatura?.nombre || '—',
+        g.asignatura?.codigo || '—',
+        g.codigo,
+        g.docente?.nombre || 'Sin docente',
+        g.franja ? g.franja.diaSemana?.charAt(0) + g.franja.diaSemana?.slice(1).toLowerCase() : '—',
+        g.franja ? `${g.franja.horaInicio} – ${g.franja.horaFin}` : '—',
+        g.turno || '—',
+        { ACTIVO:'Activo', PENDIENTE_ASIGNACION:'Sin docente', EN_RIESGO:'En riesgo', LLENO:'Lleno', CERRADO:'Cerrado' }[g.estado] || g.estado || '—'
+      ]);
+
+      doc.autoTable({
+        startY: 34,
+        head: [['Materia', 'Código', 'Grupo', 'Docente', 'Día', 'Horario', 'Turno', 'Estado']],
+        body,
+        styles: { fontSize: 8, cellPadding: 3, font: 'helvetica', overflow: 'linebreak' },
+        headStyles: { fillColor: [0, 103, 71], textColor: 255, fontStyle: 'bold', fontSize: 8 },
+        alternateRowStyles: { fillColor: [240, 247, 244] },
+        columnStyles: {
+          0: { cellWidth: 52 },
+          1: { cellWidth: 22, halign: 'center' },
+          2: { cellWidth: 22, halign: 'center' },
+          3: { cellWidth: 52 },
+          4: { cellWidth: 22, halign: 'center' },
+          5: { cellWidth: 28, halign: 'center' },
+          6: { cellWidth: 18, halign: 'center' },
+          7: { cellWidth: 22, halign: 'center' }
+        },
+        didParseCell: (data) => {
+          if (data.section === 'body' && data.column.index === 7) {
+            const v = data.cell.raw;
+            if (v === 'Sin docente') { data.cell.styles.textColor = [150, 100, 0]; data.cell.styles.fillColor = [253, 243, 220]; }
+            else if (v === 'En riesgo') { data.cell.styles.textColor = [192, 57, 43]; data.cell.styles.fillColor = [253, 236, 234]; }
+            else if (v === 'Activo') { data.cell.styles.textColor = [0, 103, 71]; data.cell.styles.fillColor = [230, 242, 237]; }
+          }
+        },
+        margin: { left: 14, right: 14 }
+      });
+
+    } else {
+      // ── Vista: Por docente ──
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Horario por docente', 14, 30);
+
+      const byDocente = {};
+      grupos.forEach(g => {
+        if (!g.docente) return;
+        const id = g.docente.id;
+        if (!byDocente[id]) byDocente[id] = { nombre: g.docente.nombre, tipoVinculacion: g.docente.tipoVinculacion, cargaActualHoras: g.docente.cargaActualHoras, cargaMaxHoras: g.docente.cargaMaxHoras, grupos: [] };
+        byDocente[id].grupos.push(g);
+      });
+
+      let startY = 34;
+      const docentesList = Object.values(byDocente);
+
+      docentesList.forEach((d, i) => {
+        if (startY > doc.internal.pageSize.getHeight() - 40) {
+          doc.addPage();
+          startY = 20;
+        }
+
+        // Sub-encabezado docente
+        doc.setFillColor(230, 242, 237);
+        doc.rect(14, startY, pW - 28, 9, 'F');
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(0, 103, 71);
+        doc.text(d.nombre, 17, startY + 6);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(80, 80, 80);
+        doc.text(`${d.tipoVinculacion || ''} · Carga: ${d.cargaActualHoras || 0}/${d.cargaMaxHoras || 0} h`, pW / 2, startY + 6);
+        doc.setTextColor(30, 30, 30);
+        startY += 11;
+
+        const body = d.grupos.map(g => [
+          g.asignatura?.nombre || '—',
+          g.codigo,
+          g.franja ? g.franja.diaSemana?.charAt(0) + g.franja.diaSemana?.slice(1).toLowerCase() : '—',
+          g.franja ? `${g.franja.horaInicio} – ${g.franja.horaFin}` : '—',
+          g.turno || '—',
+          { ACTIVO:'Activo', PENDIENTE_ASIGNACION:'Sin docente', EN_RIESGO:'En riesgo', LLENO:'Lleno', CERRADO:'Cerrado' }[g.estado] || g.estado || '—'
+        ]);
+
+        doc.autoTable({
+          startY,
+          head: [['Materia', 'Grupo', 'Día', 'Horario', 'Turno', 'Estado']],
+          body,
+          styles: { fontSize: 8, cellPadding: 2.5, font: 'helvetica' },
+          headStyles: { fillColor: [0, 77, 52], textColor: 255, fontStyle: 'bold', fontSize: 7.5 },
+          alternateRowStyles: { fillColor: [245, 250, 247] },
+          columnStyles: {
+            0: { cellWidth: 70 },
+            1: { cellWidth: 28, halign: 'center' },
+            2: { cellWidth: 25, halign: 'center' },
+            3: { cellWidth: 35, halign: 'center' },
+            4: { cellWidth: 25, halign: 'center' },
+            5: { cellWidth: 30, halign: 'center' }
+          },
+          margin: { left: 14, right: 14 }
+        });
+
+        startY = doc.lastAutoTable.finalY + 8;
+      });
+    }
+
+    // Pie de página en cada hoja
+    const totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFontSize(7);
+      doc.setTextColor(150);
+      doc.text(`Página ${i} de ${totalPages}  ·  SIA Horarios — Universidad El Bosque`, 14, doc.internal.pageSize.getHeight() - 6);
+    }
+
+    const vista = vistaDocente ? 'docentes' : 'materias';
+    doc.save(`Horario_${sem}_${vista}_${new Date().toISOString().slice(0,10)}.pdf`);
+    toast('PDF exportado correctamente');
+
+  } catch(err) {
+    console.error(err);
+    toast('Error al generar el PDF', 'error');
+  } finally {
+    btn.textContent = originalText;
+    btn.innerHTML = '📄 Exportar PDF';
+    btn.disabled = false;
+  }
+}
+
+// ══════════════════════════════════════════════
+// EXPORTAR PDF — REPORTES
+// ══════════════════════════════════════════════
+async function exportarReportePDF() {
+  const btn = event.currentTarget;
+  const originalHTML = btn.innerHTML;
+  btn.innerHTML = '<span class="spinner" style="border-top-color:var(--text);border-color:rgba(0,0,0,0.15);"></span>Generando...';
+  btn.disabled = true;
+
+  try {
+    const { jsPDF } = window.jspdf;
+
+    // Leer datos actuales del DOM y re-consultar métricas
+    let grupos = [];
+    let docsArr = [];
+    let confArr = [];
+
+    try {
+      const [docs, horario, conflictos] = await Promise.allSettled([
+        apiGet('/docentes'), apiGet('/horarios/' + SEMESTRE), apiGet('/conflictos/pendientes/' + SEMESTRE)
+      ]);
+      grupos   = (horario.status === 'fulfilled' && horario.value.grupos) ? horario.value.grupos : [];
+      docsArr  = docs.status === 'fulfilled' ? docs.value : [];
+      confArr  = conflictos.status === 'fulfilled' ? conflictos.value : [];
+    } catch(e) {}
+
+    if (grupos.length === 0) {
+      toast('Sin datos de reporte para exportar', 'error');
+      return;
+    }
+
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const pW = doc.internal.pageSize.getWidth();
+    const pH = doc.internal.pageSize.getHeight();
+
+    // ── Encabezado ──
+    doc.setFillColor(0, 77, 52);
+    doc.rect(0, 0, pW, 26, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(14);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Reporte de Horarios', 14, 11);
+    doc.setFontSize(8.5);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Universidad El Bosque — Programa Ingeniería de Sistemas', 14, 17.5);
+    doc.text(`Semestre ${SEMESTRE}  ·  ${new Date().toLocaleDateString('es-CO', { day:'2-digit', month:'long', year:'numeric' })}`, 14, 23);
+
+    doc.setTextColor(30, 30, 30);
+
+    // ── Tarjetas de métricas ──
+    const metrics = [
+      { label: 'Docentes activos',     value: String(docsArr.filter(d => d.estado === 'ACTIVO').length), color: [0, 103, 71] },
+      { label: 'Grupos generados',     value: String(grupos.length),                                       color: [0, 103, 71] },
+      { label: 'Conflictos pendientes',value: String(confArr.length),                                      color: confArr.length > 0 ? [192, 57, 43] : [0, 103, 71] },
+      { label: 'Grupos sin docente',   value: String(grupos.filter(g => !g.docente).length),              color: grupos.filter(g => !g.docente).length > 0 ? [183, 119, 13] : [0, 103, 71] }
+    ];
+
+    const cardW = (pW - 28 - 9) / 4;
+    metrics.forEach((m, i) => {
+      const x = 14 + i * (cardW + 3);
+      const y = 31;
+      doc.setDrawColor(220, 225, 220);
+      doc.setFillColor(248, 250, 248);
+      doc.roundedRect(x, y, cardW, 18, 2, 2, 'FD');
+      doc.setFontSize(7);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(100, 110, 105);
+      doc.text(m.label.toUpperCase(), x + 4, y + 6);
+      doc.setFontSize(18);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...m.color);
+      doc.text(m.value, x + 4, y + 14.5);
+    });
+
+    doc.setTextColor(30, 30, 30);
+
+    // ── Título de tabla ──
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Resumen de grupos por materia', 14, 57);
+
+    // ── Tabla principal ──
+    const body = grupos.map(g => [
+      g.asignatura?.nombre || '—',
+      g.asignatura?.codigo || '—',
+      g.codigo,
+      g.turno || '—',
+      g.docente?.nombre || 'Sin docente',
+      { ACTIVO:'Activo', PENDIENTE_ASIGNACION:'Sin docente', EN_RIESGO:'En riesgo', LLENO:'Lleno', CERRADO:'Cerrado' }[g.estado] || g.estado || '—'
+    ]);
+
+    doc.autoTable({
+      startY: 61,
+      head: [['Materia', 'Código', 'Grupo', 'Turno', 'Docente', 'Estado']],
+      body,
+      styles: { fontSize: 8.5, cellPadding: 3.5, font: 'helvetica', overflow: 'linebreak' },
+      headStyles: { fillColor: [0, 103, 71], textColor: 255, fontStyle: 'bold', fontSize: 8 },
+      alternateRowStyles: { fillColor: [240, 247, 244] },
+      columnStyles: {
+        0: { cellWidth: 55 },
+        1: { cellWidth: 22, halign: 'center' },
+        2: { cellWidth: 22, halign: 'center' },
+        3: { cellWidth: 20, halign: 'center' },
+        4: { cellWidth: 48 },
+        5: { cellWidth: 'auto', halign: 'center' }
+      },
+      didParseCell: (data) => {
+        if (data.section === 'body' && data.column.index === 5) {
+          const v = data.cell.raw;
+          if (v === 'Sin docente') { data.cell.styles.textColor = [150, 100, 0]; data.cell.styles.fillColor = [253, 243, 220]; }
+          else if (v === 'En riesgo') { data.cell.styles.textColor = [192, 57, 43]; data.cell.styles.fillColor = [253, 236, 234]; }
+          else if (v === 'Activo') { data.cell.styles.textColor = [0, 103, 71]; data.cell.styles.fillColor = [230, 242, 237]; }
+        }
+        if (data.section === 'body' && data.column.index === 4) {
+          if (data.cell.raw === 'Sin docente') {
+            data.cell.styles.textColor = [180, 180, 180];
+            data.cell.styles.fontStyle = 'italic';
+          }
+        }
+      },
+      margin: { left: 14, right: 14 }
+    });
+
+    // ── Resumen por turno ──
+    const finalY = doc.lastAutoTable.finalY + 10;
+    if (finalY < pH - 40) {
+      const turnos = {};
+      grupos.forEach(g => { const t = g.turno || 'SIN TURNO'; turnos[t] = (turnos[t] || 0) + 1; });
+      const turnoBody = Object.entries(turnos).map(([t, n]) => [t, String(n), `${Math.round(n/grupos.length*100)}%`]);
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(30, 30, 30);
+      doc.text('Distribución por turno', 14, finalY);
+
+      doc.autoTable({
+        startY: finalY + 4,
+        head: [['Turno', 'Grupos', 'Porcentaje']],
+        body: turnoBody,
+        styles: { fontSize: 8, cellPadding: 2.5, font: 'helvetica' },
+        headStyles: { fillColor: [0, 77, 52], textColor: 255, fontStyle: 'bold', fontSize: 7.5 },
+        alternateRowStyles: { fillColor: [245, 250, 247] },
+        columnStyles: { 0: { cellWidth: 50 }, 1: { cellWidth: 25, halign: 'center' }, 2: { cellWidth: 30, halign: 'center' } },
+        tableWidth: 110,
+        margin: { left: 14 }
+      });
+    }
+
+    // ── Pie de página ──
+    const totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFontSize(7);
+      doc.setTextColor(160);
+      doc.text(`Página ${i} de ${totalPages}  ·  SIA Horarios — Universidad El Bosque`, 14, pH - 6);
+      doc.text(`Generado automáticamente  ·  ${SEMESTRE}`, pW - 14, pH - 6, { align: 'right' });
+    }
+
+    doc.save(`Reporte_Horarios_${SEMESTRE}_${new Date().toISOString().slice(0,10)}.pdf`);
+    toast('Reporte PDF exportado correctamente');
+
+  } catch(err) {
+    console.error(err);
+    toast('Error al generar el reporte PDF', 'error');
+  } finally {
+    btn.innerHTML = originalHTML;
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
